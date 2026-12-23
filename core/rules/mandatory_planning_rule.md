@@ -51,6 +51,7 @@ List potential side effects: architecture, dependencies, performance, breaking c
 
 ### 4.5. Execution steps
 A complete, ordered, granular checklist executable without ambiguity.
+- 🔒 **Every step names its executor:** `[main]`, `[implementer]`, `[mechanic]` or `[planner]` (`.agents/METHODOLOGY.md` §4.2). A delegated step that changes files also states its files and its **done-when** command. A `[planner]` step returns a decision, never a file change. Keep `[main]` for small edits, open decisions and steps that depend on what the previous one reveals. Without sub-agents in the runtime, every step is `[main]`.
 
 ### 4.6. Scope
 Declare explicitly what the work affects.

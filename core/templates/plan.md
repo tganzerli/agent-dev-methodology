@@ -89,10 +89,12 @@ analyses: not needed — {one-line justification}
 ## §4.5. Execution steps
 
 > Complete, ordered, step-by-step checklist. Each step granular enough to run sequentially without ambiguity. The execution log mirrors this checklist.
+>
+> Each step names its executor: `[main]` · `[implementer]` (closed code step) · `[mechanic]` (sweep, repetitive transform) · `[planner]` (a hard decision or diagnosis; it changes no files). A delegated step that changes files states its files and its done-when command.
 
-- [ ] (1) {Step}
-- [ ] (2) {Step}
-- [ ] (3) {Step}
+- [ ] (1) [main] {Step}
+- [ ] (2) [implementer] {Step} — files: `{path}` — done when: `{command}` → {expected}
+- [ ] (3) [mechanic] {Step} — files: `{path}` — done when: `{command}` → {expected}
 - ...
 
 ## §4.6. Scope

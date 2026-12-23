@@ -10,7 +10,7 @@ Follow the steps:
 3. Plan (`{{project}}_wiki/work/plans/{ID}.md`) — draft following `mandatory_planning_rule.md`.
 4. Human approval gate — NO code modification before explicit plan approval (`status: approved`).
 5. Branch — create per `git_branching_rule.md` (`<type>/<work_id>__<scope>`).
-6. Execution (`{{project}}_wiki/work/executions/{ID}.md`) — maintain live log step by step.
+6. Execution (`{{project}}_wiki/work/executions/{ID}.md`) — maintain live log step by step; run each step on the executor plan §4.5 gave it.
 7. Wrap-up — prompt `/wiki-sync` and knowledge promotion when done.
 
 Arguments: {{args}}

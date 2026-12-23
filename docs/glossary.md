@@ -10,7 +10,7 @@
 | **`file:line` citation** | Every technical claim in a plan or wiki page points to its source: `file.dart:42`. Unanchored claims are marked `⚠ unverified`. |
 | **`⚠ unverified`** | Marker on a claim that lacks a verifiable citation, until someone anchors it. |
 | **Pre-plan analyses (§4.2.5)** | Optional triage before the plan: decompose into independent questions, dispatch parallel agents, synthesize findings (with citations) into the plan's first section. |
-| **Model recommendation (per role)** | The LLM advises which model to use for task-refinement / each analysis / plan-writing — contextually, never from a fixed role→model table. |
+| **Executor (of a plan step)** | Who runs a plan §4.5 step: `[main]`, `[implementer]`, `[mechanic]` or `[planner]`. The role pins a model tier, a floor the main thread may raise for one dispatch. |
 | **Agent review (clean context)** | METHODOLOGY §4.4.1: before the human gate, the `reviewer` sub-agent reviews the execution's diff with only the plan's intent, the acceptance criteria and `REVIEW.md`, never the reasoning that wrote the code. It reduces what the human must read; it never replaces the human gate. |
 | **Risk tier** | `low \| medium \| high`, declared in the plan (`risk:`), set by what the change touches and not by who writes it, and confirmed by the plan approval. It sets the depth of the agent review and of the human gate. It only goes up during execution, never down. |
 | **`REVIEW.md`** | Repo-root file that teaches the reviewer how to review **here**: what failure looks like per area ("docs lie", "config misroutes"), always-high-risk paths, paths to skip, known false positives, and the nit cap. The counterpart of `CLAUDE.md`/`AGENTS.md`, which teach how to write. |

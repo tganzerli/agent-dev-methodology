@@ -41,12 +41,19 @@ One file per role, each declaring `model:` in its frontmatter. The kit ships tem
 | §4.2.5 Analyses | `analyst` (N in parallel) | sub-agent |
 | §4.2.5 Broad sweep | `mechanic` | sub-agent |
 | §4.3 Plan | `planner` | sub-agent |
-| **§4.4 Execution** | — | **main thread** |
-| §4.4 Heavy or mechanical step | `planner` / `mechanic` | sub-agent |
+| **§4.4 Conducting the execution** (log, decisions, commits, gates) | — | **main thread** |
+| §4.4 Closed code step | `implementer` | sub-agent |
+| §4.4 Hard decision / mechanical step | `planner` / `mechanic` | sub-agent |
 | §4.4.1 Agent review (clean context) | `reviewer` | sub-agent |
 | §4.5 Wiki sync | `scribe` | sub-agent |
 
-**The execution is not delegated wholesale.** Its log is live and its gates need human confirmation in the moment — an isolated sub-agent does neither. What you delegate are discrete steps, in both directions: *up* for a step harder than the average, *down* for a mechanical one.
+**The execution is not delegated wholesale.** Its log is live and its gates need human confirmation in the moment — an isolated sub-agent does neither. What you delegate are discrete steps, by the executor plan §4.5 gave each one.
+
+**The plan gate also covers `implementer` and `mechanic`.** Project hooks run inside sub-agents ([hooks reference](https://code.claude.com/docs/en/hooks)), so `Edit`/`Write` stay blocked without an approved plan. The hook does not see files written through `Bash`, on the main thread or in a sub-agent.
+
+### 3.2. Session length costs more than the model
+
+Each request re-reads the whole session, so the biggest lever is a short one (METHODOLOGY §4.2, "One work per session"). Suggest `/clear` when a work closes and after a large plan is approved, before executing; only the human can run it. `/compact` is the fallback when the conversation holds something the files do not. Measure with `python3 .claude/skills/work-audit/sessions.py --since YYYY-MM-DD`.
 
 **Pin tiers, never version names.** A tier alias resolves to the current generation, so the file does not rot when a new model ships — and it does not become the fixed role→model table that METHODOLOGY §4.2 warns against. The role's tier is a floor: the main thread can override it per invocation when the specific work calls for it.
 

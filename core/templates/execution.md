@@ -45,11 +45,11 @@ related: []                  # wikilinks to knowledge pages touched
 
 ## Checklist (mirrors plan §4.5)
 
-> Copy the plan's step list here and tick as you advance. Never skip a step without recording a divergence.
+> Copy the plan's step list here and tick as you advance. Never skip a step without recording a divergence. Keep the executor of each step; if a step planned for a sub-agent ran on the main thread (or the reverse), say why in one line.
 
-- [ ] Step 1 — description
-- [ ] Step 2 — description
-- [ ] Step 3 — description
+- [ ] Step 1 — [main] description
+- [ ] Step 2 — [implementer] description
+- [ ] Step 3 — [mechanic] description
 - ...
 
 ## Activity (chronological)
