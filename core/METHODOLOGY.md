@@ -253,7 +253,7 @@ This is the same verdict as "the work index is generated, not hand-edited" (§5.
 
 ## 6.6. The mandatory prefix has a budget
 
-Everything an agent must read before it can start is a **prefix** paid on every session — and, on runtimes where the prompt cache is keyed by model or effort, re-paid on every switch. It also competes directly with the work: source files, build output, device logs.
+Everything an agent must read before it can start is a **prefix** paid on every session — and, on runtimes where the prompt cache is keyed by model (and, on some models, effort), re-paid on every switch. It also competes directly with the work: source files, build output, device logs.
 
 Three failure modes produce a bloated prefix, and all three are structural rather than a discipline problem:
 
