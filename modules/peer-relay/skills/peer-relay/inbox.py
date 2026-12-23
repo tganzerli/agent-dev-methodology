@@ -245,7 +245,8 @@ def http_get_json(url, token, tries=3):
                 return r.status, (json.loads(raw) if raw.strip() else {})
         except urllib.error.HTTPError as e:
             if e.code == 429 and n < tries - 1:
-                time.sleep(min(int(e.headers.get("Retry-After", 2 ** (n + 1))), 30))
+                after = e.headers.get("Retry-After") or ""  # seconds, or an HTTP date
+                time.sleep(min(int(after) if after.isascii() and after.isdigit() else 2 ** (n + 1), 30))
                 continue
             return e.code, {}
         except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -313,12 +314,19 @@ def list_prs_bitbucket(root, remote, line, only_pr, token):
     return out
 
 
+def checked_token(token):
+    """Refuse a token that cannot be an HTTP header: urllib would print it in its ValueError."""
+    if not re.fullmatch(r"[\x21-\x7e]+", token):
+        raise HostError("the token has whitespace, a line break or a non-ASCII character (value withheld)")
+    return token
+
+
 def token_from_registry(peers_text):
     """PEER_RELAY_TOKEN, else the stdout of `host_token_cmd:` (frontmatter of .agents/peers.md),
     run without a shell. None when neither is configured."""
     env = os.environ.get("PEER_RELAY_TOKEN", "").strip()
     if env:
-        return env
+        return checked_token(env)
     bounds = frontmatter_bounds(peers_text)
     if not bounds:
         return None
@@ -331,7 +339,7 @@ def token_from_registry(peers_text):
         raise HostError(f"host_token_cmd failed to run: {type(e).__name__}")
     if r.returncode != 0 or not r.stdout.strip():
         raise HostError(f"host_token_cmd exited {r.returncode} without a token")
-    return r.stdout.strip()
+    return checked_token(r.stdout.strip())
 
 
 def list_prs(root, remote, line, only_pr, host, peers_text):

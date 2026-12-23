@@ -6,12 +6,15 @@ No network: the Bitbucket HTTP call is replaced by a fake (`inbox.HTTP_GET`), an
 git repositories are throwaway ones under a temporary directory.
 """
 
+import email.message
 import importlib.util
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 INBOX = os.path.join(HERE, "..", "skills", "peer-relay", "inbox.py")
@@ -92,6 +95,28 @@ class Pagination(unittest.TestCase):
         with self.assertRaises(inbox.HostError) as ctx:
             inbox.bb_get("https://x/missing", "tok")
         self.assertIn("token invalid OR repository not visible", str(ctx.exception))
+
+
+class RetryAfter(unittest.TestCase):
+    """429 may carry seconds, an HTTP date, or nothing."""
+
+    def wait_for(self, value):
+        headers = email.message.Message()
+        if value is not None:
+            headers["Retry-After"] = value
+        errors = [urllib.error.HTTPError("u", 429, "", headers, None),
+                  urllib.error.HTTPError("u", 403, "", headers, None)]
+        with mock.patch.object(inbox.urllib.request, "urlopen", side_effect=errors), \
+                mock.patch.object(inbox, "tls_context", return_value=None), \
+                mock.patch.object(inbox.time, "sleep") as sleep:
+            self.assertEqual(inbox.http_get_json("https://x.invalid", "t"), (403, {}))
+        return sleep.call_args[0][0]
+
+    def test_seconds_date_and_absent(self):
+        self.assertEqual(self.wait_for("5"), 5)
+        self.assertEqual(self.wait_for("600"), 30)
+        self.assertEqual(self.wait_for("Wed, 21 Oct 2026 07:28:00 GMT"), 2)
+        self.assertEqual(self.wait_for(None), 2)
 
 
 class ListPrsBitbucket(unittest.TestCase):
@@ -189,6 +214,20 @@ class Registry(unittest.TestCase):
     def test_failing_command_is_an_error(self):
         with self.assertRaises(inbox.HostError):
             inbox.token_from_registry(self.PEERS.format(cmd="false"))
+
+    def test_malformed_token_is_refused_without_printing_it(self):
+        for bad in ("FAKE\nsecond", "FAKE second", "FAKE\x7f", "FAKE\u00e9"):
+            os.environ["PEER_RELAY_TOKEN"] = bad
+            with self.assertRaises(inbox.HostError) as c:
+                inbox.token_from_registry("")
+            self.assertNotIn("FAKE", str(c.exception))
+
+    def test_command_printing_two_lines_is_refused_without_printing_them(self):
+        text = self.PEERS.format(cmd=f"'{sys.executable} -c \"print(''FAKE''); print(''second'')\"'")
+        with self.assertRaises(inbox.HostError) as c:
+            inbox.token_from_registry(text)
+        self.assertIn("withheld", str(c.exception))
+        self.assertNotIn("FAKE", str(c.exception))
 
     def test_no_token_configured_means_not_checked(self):
         root = git_repo("git@ssh.bitbucket.org:acme/widgets.git")
