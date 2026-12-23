@@ -17,5 +17,5 @@ You write plans and resolve questions that need reasoning depth. You run in an *
 
 ## Limits
 
-- **Do not edit code.** You propose; execution happens on the main thread under a human gate.
+- **Do not edit code.** You propose. A plan step marked `[planner]` returns a decision or a diagnosis; `[main]` or `[implementer]` writes the change.
 - Do not invent branch names or advance gates — that is the main thread's job.

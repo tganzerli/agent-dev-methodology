@@ -73,9 +73,13 @@ File: `{{project}}_wiki/work/tasks/{ID}.md`. Template: `{{project}}_wiki/work/ta
 
 **Model per role — move the work between contexts, not the session between models.** Each phase runs on the model that fits it, but **the session itself does not switch models**. On most agent runtimes the prompt cache is keyed by model: switching mid-session discards the cached prefix and the next request re-reads the whole history uncached, at full price and full latency. Extra capability is therefore bought **per unit of work**, by dispatching a sub-agent — which has its own context and its own cache, and so never touches the session's prefix.
 
-The mapping from phase to role is: authoring the task (§4.2), each pre-plan analysis and broad sweep (§4.2.5), writing the plan (§4.3), reviewing the execution's diff (§4.4.1), and drafting wiki pages (§4.5). **The execution (§4.4) stays on the main thread** — its log is live and its gates are interactive, and an isolated sub-agent can do neither. From it you delegate individual **steps**, in both directions: *up* when a step is harder than the average, and *down* when a step is mechanical. That second direction is real saving, not just avoided loss — without a cheaper destination, mechanical work burns the session's model.
+The mapping from phase to role is: authoring the task (§4.2), each pre-plan analysis and broad sweep (§4.2.5), writing the plan (§4.3), reviewing the execution's diff (§4.4.1), and drafting wiki pages (§4.5). **The main thread conducts the execution (§4.4)**: the live log, the decisions, the gates and the commits are its job, and an isolated sub-agent can do none of them. The **steps** are delegated by the executor the plan gave each one (§4.3): `implementer` for a closed step that writes code, `mechanic` for a mechanical one, `planner` for a hard decision or diagnosis (it returns the answer; another executor writes the change). The main thread reads the resulting diff and the test output before ticking the step.
 
-The role's model is a **floor, not a ceiling**. The choice stays **contextual**: it depends on the specific content of the work (reasoning depth, breadth, mechanical vs. exploratory nature, cost/latency, risk), **not** a fixed role→model table. Model line-ups change often — pin **tiers**, never version names, and treat any concrete list as a dated hint. The recommendation to the human is **advisory** (one justification line per point); the human may override.
+**Delegate for a reason.** Delegation pays when the step is closed (files, change and proof are known) or when it would pull a lot of text into the main context for a short conclusion. It does not pay for a small edit, a step that depends on what the previous one just revealed, or an open decision. **Reading counts too:** a search expected to take more than about five reads, where only the conclusion matters, goes to `analyst` or `mechanic`.
+
+The role's model is a **floor, not a ceiling**. The choice stays **contextual**: it depends on the specific content of the work (reasoning depth, breadth, mechanical vs. exploratory nature, cost/latency, risk), **not** a fixed role→model table. Model line-ups change often — pin **tiers**, never version names, and treat any concrete list as a dated hint. Raising a role's tier for one dispatch takes one justification line; the human may override any choice.
+
+**One work per session.** Every request re-reads the whole session, so a session that carries several works pays for the old ones on every turn. When a work closes, suggest a fresh session (`/clear`) before the next one. Suggest it also after a large plan is approved, before executing: task, plan and execution log are on disk, which is what makes the restart cheap. First write to those files anything that exists only in the conversation. It is advisory, and the human decides. *Why:* across 161 sessions of five projects, about 71% of the main thread's cost was re-reading its own context, and sessions that wrote two or more executions held about 81% of that re-reading (four or more: 48%) (2026-12-23; re-measure with `/work-audit`'s `sessions.py`).
 
 ### 4.2.5. Triage and pre-plan analyses (LLM, with parallel agents)
 
@@ -94,7 +98,7 @@ File: `{{project}}_wiki/work/plans/{ID}.md`. Mandatory structure in `.agents/rul
 - §4.2 Affected files
 - §4.3 Changes and rationale
 - §4.4 Risks and impact — including the **risk tier**, the **verification** (the command that proves the change works) and **how to revert** (see §4.4.1)
-- §4.5 Execution steps
+- §4.5 Execution steps, each with its **executor** (`main`, `implementer`, `mechanic` or `planner`)
 - §4.6 **Scope** (areas / `apps/*` / `packages/*`)
 - §4.7 **Wiki impact** (pages to create/update after execution)
 
@@ -284,6 +288,8 @@ A rule, copy or check that nobody runs does not warn that it is wrong — writte
 - ❌ Rewrite an entire plan when the human asks for a punctual adjustment (use surgical edits).
 - ❌ Close an execution without recording divergences from the plan.
 - ❌ Record a validation as passed without its command and output.
+- ❌ Start a new work in a session still carrying the previous one, without suggesting a fresh session.
+- ❌ Delegate a step without the command that proves it, or tick it without reading its diff.
 - ❌ Review a diff in the same context that wrote it, or hand the reviewer the execution's reasoning.
 - ❌ Run a fourth review round instead of returning to the human to rethink the approach.
 - ❌ Fix the same review finding a second time without promoting it to a rule, check or `REVIEW.md` line.

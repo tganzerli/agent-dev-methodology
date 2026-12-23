@@ -1,7 +1,7 @@
 ---
 name: work-audit
 description: Audit consistency between the declared state of the trios (work/tasks/, work/plans/, work/executions/) and the state reflected in {{project}}_wiki/work/_index.md. Detects index drift, trios delivered but not closed (work already on the release line while the execution says in_progress), executions with no traceable Commits, intra-trio inconsistency, incomplete trios, frontmatter the index cannot validate, stagnant open tasks. Read-only by default; --fix applies only deterministic corrections (normalize dates, regenerate the index) and never fills Commits. Use at the start of a session, before /commit, or when you suspect drift between the wiki and the real code.
-argument-hint: "[--days N] [--code-check] [--fix] [--section <name>] [--release <branch>]"
+argument-hint: "[--days N] [--code-check] [--fix] [--section <name>] [--release <branch>] [--sessions]"
 allowed-tools: Bash(git *), Bash(grep *), Bash(ls *), Bash(find *), Bash(awk *), Read
 ---
 
@@ -28,6 +28,7 @@ Audit of the work cycle: compares each trio's frontmatter with the human-facing 
 | `--code-check` | off | Validates each `📎 path:line` in open tasks (costly — `wc -l`/`test -f` per ref). |
 | `--fix` | off | Applies only **deterministic** corrections (normalize `updated:`, regenerate the index). Never writes `## Commits` — see step 7. |
 | `--section <name>` | all | Restricts to one index section. |
+| `--sessions` | off | Only measures how sessions spend tokens (step 8); skips the audit. Claude Code only. |
 | `--release <branch>` | remote default branch | The release line R8 searches for delivered commits. |
 
 `--fix` regenerates the index (`/work-index`) when there is drift and normalizes dates. It **never** writes `## Commits`, **never** modifies `status:` in the frontmatter (only a human closes a trio) and never hand-edits `_index.md`/`archive/*` (they are generated).
@@ -207,6 +208,20 @@ Recommendation:
 - ❌ Edit `related[]` in an execution (depends on wikilinks only the human knows).
 
 After `--fix`, show `git diff --stat` and ask for confirmation. **Does not auto-commit.**
+
+### 8. (Optional `--sessions`) Delegation and context size
+
+```bash
+python3 .claude/skills/work-audit/sessions.py --since YYYY-MM-DD [--until YYYY-MM-DD]
+```
+
+Reads this project's local Claude Code transcripts and prints counts and percentages only. Run it before and after a change to how work is delegated, over periods with similar work. Read three numbers together:
+
+- `context_per_turn_median` and `cache_read_pct_by_works_in_session` — sessions carrying several works.
+- `subagent_runs_by_role` — whether `implementer` and `mechanic` are used at all.
+- Agent review findings in the executions of the same period. Cheaper with more `Important` findings is not an improvement.
+
+It is a measurement, not a gate: no target number, nothing fails. Costs are relative units, not a bill. Exit `1` means nothing was found to measure.
 
 ## Anti-patterns
 

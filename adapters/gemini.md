@@ -73,8 +73,9 @@ Just as Claude Code isolates context through role subagents in `.claude/agents/`
 | §4.2.5 Pre-plan analyses | `analyst` (N in parallel) | `flash` or `pro` | One discrete investigative question with verifiable `file:line` |
 | §4.2.5 Broad sweep | `mechanic` | `flash` or `flash_lite` | Mechanical sweeps and broad repo searches |
 | §4.3 Plan | `planner` | `pro` | Deep architectural reasoning and plan drafting |
-| **§4.4 Execution** | — | **main thread** | Interactive execution with live log and human gates |
-| §4.4 Heavy or mechanical step | `planner` / `mechanic` | `pro` / `flash_lite` | Delegating discrete isolated steps |
+| **§4.4 Conducting the execution** | — | **main thread** | Live log, decisions, commits and human gates |
+| §4.4 Closed code step | `implementer` | `flash` | One step with known files and a done-when command |
+| §4.4 Hard decision / mechanical step | `planner` / `mechanic` | `pro` / `flash_lite` | Delegating discrete isolated steps |
 | §4.4.1 Agent review | `reviewer` | `flash` (`pro` for tier `high`) | Clean-context review of the diff — never on the main thread |
 | §4.5 Wiki sync | `scribe` | `flash` or `pro` | Surgical drafting of knowledge pages |
 
