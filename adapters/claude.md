@@ -25,9 +25,11 @@ Whenever tool calls are independent (multiple `Read`s, independent `Bash`es), em
 
 ## 3. Models — never switch mid-session
 
-**The prompt cache is keyed by the model.** Running `/model` in the middle of a session discards the cached prefix: the next request re-reads the entire history with no cache hit, at full input price and full latency. The same applies to changing the effort level, and to `opusplan` — which resolves to different models in plan vs. execution mode, so **every plan-mode toggle is a model switch that starts a fresh cache**. Convenient, and it keeps the whole cost.
+**The prompt cache is keyed by the model.** Running `/model` in the middle of a session discards the cached prefix: the next request re-reads the entire history with no cache hit, at full input price and full latency. The same applies to `opusplan` — which resolves to different models in plan vs. execution mode, so **every plan-mode toggle is a model switch that starts a fresh cache**. Convenient, and it keeps the whole cost.
 
-Choose the model **at the top of the session** and leave it there. When you need more capability mid-task, **dispatch a sub-agent** — it has its own context and its own cache, so the main thread's prefix is never reprocessed. That is the only way to buy capability without paying the switch.
+**Effort is different on recent models.** On Fable 5.1+, Opus 5.5+, Sonnet 5.5+ and Haiku 5.5, with a subscription or API key, changing the effort level keeps the cache by default; on older models it discards it. Exceptions (cloud providers, gateways, HIPAA): [Claude Code docs](https://code.claude.com/docs/en/prompt-caching), checked 2026-12-23. For a harder step on the same model, raise the effort before reaching for a sub-agent.
+
+Choose the model **at the top of the session** and leave it there. When you need a stronger model mid-task, **dispatch a sub-agent** — it has its own context and its own cache, so the main thread's prefix is never reprocessed. That is the only way to use another model without paying the switch.
 
 ### 3.1. Roles live in `.claude/agents/`
 
@@ -47,6 +49,8 @@ One file per role, each declaring `model:` in its frontmatter. The kit ships tem
 **The execution is not delegated wholesale.** Its log is live and its gates need human confirmation in the moment — an isolated sub-agent does neither. What you delegate are discrete steps, in both directions: *up* for a step harder than the average, *down* for a mechanical one.
 
 **Pin tiers, never version names.** A tier alias resolves to the current generation, so the file does not rot when a new model ships — and it does not become the fixed role→model table that METHODOLOGY §4.2 warns against. The role's tier is a floor: the main thread can override it per invocation when the specific work calls for it.
+
+**Effort per role is optional.** A role file also accepts `effort:` (`low` to `max`; levels depend on the model). Without it, a role on a different model from the session does not inherit the level picked there. The kit pins none: start from the model's default and set one only after comparing quality and cost on your own work.
 
 > Any concrete line-up written down **ages**. As a rough heuristic *at time of writing*: a top-tier reasoning tier for planning and task framing, a balanced tier for analysis, review and wiki drafting, a small/fast tier for mechanical sweeps.
 
