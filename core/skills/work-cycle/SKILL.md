@@ -134,7 +134,7 @@ With `plans/{ID}.md` at `status: approved`, create the physical branch **before*
 
 1. `{{project}}_wiki/work/plans/{work_id}.md` exists.
 2. The plan frontmatter has `status: approved`.
-3. The name follows the rule's `<type>/<work_id>__<scope>` convention (one scope — in a monorepo, a single app or a single package, never two).
+3. The name follows the installed rule's syntax. Kit default: `<type>/<work_id>__<scope>`, with one scope (in a monorepo, a single app or a single package, never two).
 
 See `.agents/rules/git_branching_rule.md` for the exact branch types and canonical commands; do not hardcode them here.
 
@@ -142,7 +142,7 @@ See `.agents/rules/git_branching_rule.md` for the exact branch types and canonic
 
 - ❌ Creating a branch before the plan is `approved` (violates the gate).
 - ❌ Committing directly on a permanent branch.
-- ❌ Double scope in one branch — split the work instead.
+- ❌ Double scope in one branch, where the rule uses scopes — split the work instead.
 
 ### 3. Execution
 
