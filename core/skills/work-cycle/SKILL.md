@@ -142,7 +142,7 @@ See `.agents/rules/git_branching_rule.md` for the exact branch types and canonic
 
 - ❌ Creating a branch before the plan is `approved` (violates the gate).
 - ❌ Committing directly on a permanent branch.
-- ❌ Double scope in one branch — split the work instead.
+- ❌ Double scope in one branch, where the rule uses scopes — split the work instead.
 
 ### 3. Execution
 
